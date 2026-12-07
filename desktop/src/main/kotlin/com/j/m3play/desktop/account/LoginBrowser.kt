@@ -68,6 +68,8 @@ object LoginBrowser {
             onProgress(text, percent)
         }
         builder.cefSettings.windowless_rendering_enabled = false
+        // argumente suplimentare pentru Chromium (ex. pentru depanare: M3PLAY_CEF_ARGS="--disable-gpu")
+        System.getenv("M3PLAY_CEF_ARGS")?.split(' ')?.filter { it.isNotBlank() }?.let { builder.addJcefArgs(*it.toTypedArray()) }
         builder.cefSettings.root_cache_path = AppPaths.dataDir.resolve("jcef-profile").absolutePath
         builder.cefSettings.cache_path = AppPaths.dataDir.resolve("jcef-profile").resolve("default").absolutePath
         builder.cefSettings.persist_session_cookies = true
