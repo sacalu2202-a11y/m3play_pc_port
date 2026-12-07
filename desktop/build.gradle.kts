@@ -69,3 +69,11 @@ compose.desktop {
         }
     }
 }
+
+// Test automat rulat in CI: cautare -> stream -> mpv -> descarcare -> taguri -> versuri
+tasks.register<JavaExec>("smokeTest") {
+    group = "verification"
+    classpath = sourceSets["main"].runtimeClasspath
+    mainClass.set("com.j.m3play.desktop.SmokeTestKt")
+    workingDir = projectDir
+}

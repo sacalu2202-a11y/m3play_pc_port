@@ -155,7 +155,7 @@ object MediaLibrary {
     // ---------------------------------------------------------------- descarcare HTTP
 
     /** Descarca un stream in bucati (cererile mari fara Range sunt incetinite de YouTube). */
-    private suspend fun fetchToFile(
+    internal suspend fun fetchToFile(
         url: String,
         headers: StreamHeaders,
         dest: File,

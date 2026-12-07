@@ -36,6 +36,11 @@ jobs:
         shell: pwsh
         run: ./gradlew.bat :desktop:createDistributable :desktop:packageMsi --stacktrace
 
+      - name: Test automat (cautare, redare, descarcare)
+        continue-on-error: true
+        shell: pwsh
+        run: ./gradlew.bat :desktop:smokeTest
+
       - name: Arhiva portabila
         shell: pwsh
         run: |
@@ -64,8 +69,15 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
+      - name: Instaleaza libmpv
+        run: sudo apt-get update && sudo apt-get install -y libmpv2
+
       - name: Compileaza si impacheteaza (.deb)
         run: ./gradlew :desktop:packageDeb --stacktrace
+
+      - name: Test automat (cautare, redare, descarcare)
+        continue-on-error: true
+        run: ./gradlew :desktop:smokeTest
 
       - uses: actions/upload-artifact@v4
         with:
