@@ -89,15 +89,19 @@ object Player {
         restoreQueue()
     }
 
+    private var eventThread: Thread? = null
+
     fun shutdown() {
         saveQueue()
-        mpv?.command("quit")
-        mpv?.destroy()
+        val m = mpv ?: return
+        m.command("quit")
+        runCatching { eventThread?.join(1500) }
         mpv = null
+        m.destroy()
     }
 
     private fun startEventThread() {
-        Thread({
+        eventThread = Thread({
             while (true) {
                 val m = mpv ?: break
                 when (val ev = m.waitEvent(1.0)) {
@@ -110,7 +114,7 @@ object Player {
                     null -> Unit
                 }
             }
-        }, "mpv-events").apply { isDaemon = true }.start()
+        }, "mpv-events").apply { isDaemon = true; start() }
     }
 
     private fun startPositionPolling() {
@@ -121,7 +125,8 @@ object Player {
                 if (m != null && loadedId != null) {
                     m.getDouble("time-pos")?.let { _position.value = it }
                     m.getDouble("duration")?.takeIf { it > 0 }?.let { _duration.value = it }
-                    val paused = m.getFlag("pause") ?: true
+                    val idleActive = m.getFlag("idle-active") ?: false
+                    val paused = (m.getFlag("pause") ?: true) || (idleActive && !_isLoading.value)
                     val idle = m.getFlag("core-idle") ?: true
                     val buffering = m.getFlag("paused-for-cache") ?: false
                     _isPlaying.value = !paused

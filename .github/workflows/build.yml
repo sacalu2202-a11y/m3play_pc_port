@@ -70,13 +70,20 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
 
       - name: Instaleaza libmpv
-        run: sudo apt-get update && sudo apt-get install -y libmpv2
+        run: |
+          sudo apt-get update && sudo apt-get install -y libmpv2 ffmpeg
+          ffmpeg -loglevel error -f lavfi -i "sine=frequency=440:duration=6" -c:a aac -b:a 128k -movflags frag_keyframe+empty_moov+default_base_moof -f mp4 /tmp/sample.m4a
+          ffmpeg -loglevel error -f lavfi -i "color=c=red:s=300x300" -frames:v 1 /tmp/sample.jpg
+          ls -la /tmp/sample.*
 
       - name: Compileaza si impacheteaza (.deb)
         run: ./gradlew :desktop:packageDeb --stacktrace
 
       - name: Test automat (cautare, redare, descarcare)
         continue-on-error: true
+        env:
+          SMOKE_SAMPLE_M4A: /tmp/sample.m4a
+          SMOKE_SAMPLE_JPG: /tmp/sample.jpg
         run: ./gradlew :desktop:smokeTest
 
       - uses: actions/upload-artifact@v4

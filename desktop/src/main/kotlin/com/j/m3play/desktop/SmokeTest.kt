@@ -94,7 +94,68 @@ fun main(): Unit = runBlocking {
         }.onSuccess { ok("lyrics", it) }.onFailure { fail("lyrics", it) }
     }
 
+    // --- teste care nu depind de YouTube (IP-urile GitHub sunt blocate de YouTube) ---
+    runCatching {
+        val wav = AppPaths.tempDir().resolve("smoke.wav")
+        writeSineWav(wav, seconds = 4)
+        val mpv = Mpv.create()
+        mpv.setProperty("ao", "null")
+        mpv.command("loadfile", wav.absolutePath, "replace")
+        val deadline = System.currentTimeMillis() + 15_000
+        var loaded = false
+        while (System.currentTimeMillis() < deadline) {
+            when (val e = mpv.waitEvent(1.0)) {
+                is Mpv.Event.FileLoaded -> { loaded = true; break }
+                is Mpv.Event.EndFile -> error("mpv EndFile ${e.reason} ${mpv.errorString(e.error)}")
+                else -> {}
+            }
+        }
+        check(loaded) { "nu s-a incarcat" }
+        Thread.sleep(1500)
+        val pos = mpv.getDouble("time-pos"); val dur = mpv.getDouble("duration")
+        mpv.command("seek", "3.0", "absolute")
+        var eof = false
+        val d2 = System.currentTimeMillis() + 8_000
+        while (System.currentTimeMillis() < d2) {
+            val e = mpv.waitEvent(1.0)
+            if (e is Mpv.Event.EndFile) { eof = e.reason == Mpv.EndReason.EOF; break }
+        }
+        mpv.destroy()
+        "pos=$pos dur=$dur eof=$eof"
+    }.onSuccess { ok("mpv-local", it) }.onFailure { fail("mpv-local", it) }
+
+    System.getenv("SMOKE_SAMPLE_M4A")?.let { path ->
+        runCatching {
+            val src = java.io.File(path)
+            val fixed = AppPaths.tempDir().resolve("sample-fixed.m4a")
+            val defrag = Tagger.defragmentMp4(src, fixed)
+            check(defrag) { "defragment a esuat" }
+            val t = com.j.m3play.desktop.player.Track(
+                id = "dQw4w9WgXcQ", title = "Test Titlu ăîșț", artists = listOf(com.j.m3play.desktop.player.TrackArtist("Artist Test")),
+                album = "Album Test", year = 2024,
+            )
+            val cover = AppPaths.tempDir().resolve("sample.jpg")
+            System.getenv("SMOKE_SAMPLE_JPG")?.let { java.io.File(it).copyTo(cover, overwrite = true) }
+            val tagged = Tagger.writeTags(fixed, t, cover.takeIf { it.exists() })
+            val info = Tagger.read(fixed)
+            check(info?.title == t.title) { "titlul citit: ${info?.title}" }
+            "srcSize=${src.length()} fixedSize=${fixed.length()} tag=$tagged dur=${info?.durationSec} art=${info?.artwork?.size} ytid=${info?.youtubeId}"
+        }.onSuccess { ok("m4a-defrag+tag", it) }.onFailure { fail("m4a-defrag+tag", it) }
+    }
+
     println("\n===== REZUMAT =====")
     results.forEach { (k, v) -> println("$k: $v") }
     exitProcess(if (results.values.any { it.startsWith("FAIL") }) 1 else 0)
+}
+
+private fun writeSineWav(file: java.io.File, seconds: Int, rate: Int = 44100) {
+    val samples = seconds * rate
+    val data = java.nio.ByteBuffer.allocate(samples * 2).order(java.nio.ByteOrder.LITTLE_ENDIAN)
+    for (i in 0 until samples) data.putShort((Math.sin(2 * Math.PI * 440 * i / rate) * 8000).toInt().toShort())
+    val header = java.nio.ByteBuffer.allocate(44).order(java.nio.ByteOrder.LITTLE_ENDIAN).apply {
+        put("RIFF".toByteArray()); putInt(36 + samples * 2); put("WAVE".toByteArray())
+        put("fmt ".toByteArray()); putInt(16); putShort(1); putShort(1); putInt(rate); putInt(rate * 2); putShort(2); putShort(16)
+        put("data".toByteArray()); putInt(samples * 2)
+    }
+    file.writeBytes(header.array() + data.array())
 }
