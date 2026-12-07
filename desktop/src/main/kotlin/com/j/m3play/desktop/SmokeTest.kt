@@ -143,6 +143,13 @@ fun main(): Unit = runBlocking {
         }.onSuccess { ok("m4a-defrag+tag", it) }.onFailure { fail("m4a-defrag+tag", it) }
     }
 
+    runCatching {
+        check(com.j.m3play.desktop.core.Updater.isNewer("1.10.0", "1.9.3"))
+        check(!com.j.m3play.desktop.core.Updater.isNewer("1.0.0", "1.0.0"))
+        com.j.m3play.desktop.core.Updater.check(manual = true)
+        "versiune=${com.j.m3play.desktop.core.APP_VERSION} stare=${com.j.m3play.desktop.core.Updater.state.value}"
+    }.onSuccess { ok("updater", it) }.onFailure { fail("updater", it) }
+
     println("\n===== REZUMAT =====")
     results.forEach { (k, v) -> println("$k: $v") }
     exitProcess(if (results.values.any { it.startsWith("FAIL") }) 1 else 0)

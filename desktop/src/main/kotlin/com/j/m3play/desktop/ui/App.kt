@@ -139,6 +139,9 @@ fun App(nav: Navigator, ui: AppUiState) {
                                     .background(MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.85f), MaterialTheme.shapes.extraLarge),
                             ) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Înapoi") }
                         }
+                        com.j.m3play.desktop.ui.components.UpdateBanner(
+                            Modifier.align(Alignment.TopCenter).padding(top = 12.dp, start = 64.dp, end = 16.dp),
+                        )
                         if (engineError != null) {
                             Surface(
                                 color = MaterialTheme.colorScheme.errorContainer,

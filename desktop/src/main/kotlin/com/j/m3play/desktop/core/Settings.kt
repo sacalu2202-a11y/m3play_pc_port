@@ -31,6 +31,11 @@ data class Settings(
     val autoRadio: Boolean = true,
     val mediaKeys: Boolean = true,
     val scanDownloadDir: Boolean = true,
+    val autoCheckUpdates: Boolean = true,
+    val lastUpdateCheck: Long = 0L,
+    val skippedVersion: String? = null,
+    /** Ultima versiune noua gasita (ca bannerul sa apara si intre verificari). */
+    val cachedLatestVersion: String? = null,
 )
 
 object SettingsStore {

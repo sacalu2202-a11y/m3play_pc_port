@@ -31,7 +31,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.j.m3play.desktop.core.APP_VERSION
 import com.j.m3play.desktop.core.AppPaths
+import com.j.m3play.desktop.core.UpdateState
+import com.j.m3play.desktop.core.Updater
 import com.j.m3play.desktop.core.AudioQualitySetting
 import com.j.m3play.desktop.core.DownloadFormat
 import com.j.m3play.desktop.core.SettingsStore
@@ -41,7 +44,6 @@ import kotlinx.coroutines.launch
 import java.io.File
 import javax.swing.JFileChooser
 
-const val APP_VERSION = "1.0.0"
 
 @Composable
 fun SettingsScreen() {
@@ -134,6 +136,40 @@ fun SettingsScreen() {
             }
             SwitchRow("Negru pur", "Fundal complet negru (arată bine pe ecrane OLED).", s.pureBlack) { v ->
                 SettingsStore.update { it.copy(pureBlack = v) }
+            }
+        }
+
+        Group("Actualizări") {
+            val update by Updater.state.collectAsState()
+            SwitchRow("Verifică automat la pornire", "Te anunță când apare o versiune nouă pe GitHub.", s.autoCheckUpdates) { v ->
+                SettingsStore.update { it.copy(autoCheckUpdates = v) }
+            }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(
+                    when (val u = update) {
+                        UpdateState.Idle -> "Versiunea instalată: $APP_VERSION"
+                        UpdateState.Checking -> "Verific…"
+                        UpdateState.UpToDate -> "Ai cea mai nouă versiune ($APP_VERSION)."
+                        is UpdateState.Available -> "Versiunea ${u.release.version} e disponibilă."
+                        is UpdateState.Downloading -> "Descarc ${u.release.version}… ${(u.progress * 100).toInt()}%"
+                        is UpdateState.Ready, is UpdateState.Installing -> "Se instalează…"
+                        is UpdateState.ManualInstall -> "Instalează manual: ${u.command}"
+                        is UpdateState.Error -> "Eroare: ${u.message}"
+                    },
+                    modifier = Modifier.weight(1f),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                val u = update
+                if (u is UpdateState.Available) {
+                    OutlinedButton(onClick = { Updater.downloadAndInstall(u.release) }) {
+                        Text(if (Updater.canAutoInstall) "Actualizează" else "Descarcă")
+                    }
+                } else {
+                    OutlinedButton(
+                        onClick = { scope.launch { Updater.check(manual = true) } },
+                        enabled = u !is UpdateState.Checking && u !is UpdateState.Downloading && u !is UpdateState.Installing,
+                    ) { Text("Verifică acum") }
+                }
             }
         }
 

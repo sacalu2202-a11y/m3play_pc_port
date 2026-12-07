@@ -40,7 +40,7 @@ import java.util.Locale
 
 private fun initBackend() {
     Log.init(AppPaths.logFile)
-    Log.i("Main", "Pornesc M3Play Desktop pe ${System.getProperty("os.name")} / Java ${System.getProperty("java.version")}")
+    Log.i("Main", "Pornesc M3Play Desktop ${com.j.m3play.desktop.core.APP_VERSION} pe ${System.getProperty("os.name")} / Java ${System.getProperty("java.version")}")
     Thread.setDefaultUncaughtExceptionHandler { t, e -> Log.e("Crash", "Eroare neprinsa pe firul ${t.name}", e) }
 
     val loc = Locale.getDefault()
@@ -53,6 +53,7 @@ private fun initBackend() {
     MediaLibrary.init()
     Player.init()
     if (SettingsStore.current.mediaKeys) MediaKeys.start()
+    com.j.m3play.desktop.core.Updater.checkOnStartup()
 
     AppScope.launch {
         val saved = SettingsStore.current.visitorData
@@ -95,11 +96,14 @@ fun main() {
         val track by Player.current.collectAsState()
         val windowState = rememberWindowState(size = DpSize(1280.dp, 820.dp))
 
+        val exit = {
+            Player.shutdown()
+            exitApplication()
+        }
+        LaunchedEffect(Unit) { com.j.m3play.desktop.core.Updater.onExitRequested = { javax.swing.SwingUtilities.invokeLater { exit() } } }
+
         Window(
-            onCloseRequest = {
-                Player.shutdown()
-                exitApplication()
-            },
+            onCloseRequest = exit,
             state = windowState,
             title = track?.let { "${it.title} — ${it.artistText} · M3Play" } ?: "M3Play",
             onPreviewKeyEvent = { e ->

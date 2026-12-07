@@ -1,5 +1,8 @@
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 
+// Versiunea aplicatiei — schimb-o aici la fiecare release (trebuie sa fie X.Y.Z)
+val appVersion = "1.1.0"
+
 plugins {
     alias(libs.plugins.kotlin.jvm)
     alias(libs.plugins.kotlin.serialization)
@@ -42,12 +45,12 @@ dependencies {
 compose.desktop {
     application {
         mainClass = "com.j.m3play.desktop.MainKt"
-        jvmArgs += listOf("-Xmx512m", "-XX:+UseSerialGC", "-Dfile.encoding=UTF-8")
+        jvmArgs += listOf("-Xmx512m", "-XX:+UseSerialGC", "-Dfile.encoding=UTF-8", "-Dm3play.version=$appVersion")
 
         nativeDistributions {
             targetFormats(TargetFormat.Msi, TargetFormat.Exe, TargetFormat.Deb)
             packageName = "M3Play"
-            packageVersion = "1.0.0"
+            packageVersion = appVersion
             description = "M3 Play pentru desktop"
             vendor = "M3Play Desktop"
             licenseFile.set(rootProject.file("LICENSE"))
@@ -76,4 +79,5 @@ tasks.register<JavaExec>("smokeTest") {
     classpath = sourceSets["main"].runtimeClasspath
     mainClass.set("com.j.m3play.desktop.SmokeTestKt")
     workingDir = projectDir
+    systemProperty("m3play.version", appVersion)
 }

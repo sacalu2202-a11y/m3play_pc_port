@@ -1,5 +1,6 @@
 package com.j.m3play.desktop.ui.screens
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -108,6 +109,7 @@ fun SearchScreen(nav: Navigator) {
     var suggestions by remember { mutableStateOf<List<String>>(emptyList()) }
     var focused by remember { mutableStateOf(false) }
     var showSuggestions by remember { mutableStateOf(false) }
+    var selected by remember { mutableStateOf(-1) }
     val focusRequester = remember { FocusRequester() }
 
     fun runSearch(q: String, f: Filter) {
@@ -116,6 +118,7 @@ fun SearchScreen(nav: Navigator) {
         SearchState.submitted.value = q
         SearchState.filter.value = f
         showSuggestions = false
+        selected = -1
         scope.launch {
             SearchState.loading.value = true
             SearchState.error.value = null
@@ -137,8 +140,14 @@ fun SearchScreen(nav: Navigator) {
 
     LaunchedEffect(Unit) { if (SearchState.submitted.value.isEmpty()) focusRequester.requestFocus() }
 
-    LaunchedEffect(query, focused) {
-        if (!focused || query.isBlank() || !online) { suggestions = emptyList(); return@LaunchedEffect }
+    // Cand campul pierde focusul (ex. click pe o sugestie), ascundem lista abia dupa ce s-a procesat click-ul.
+    LaunchedEffect(focused) {
+        if (!focused) { delay(250); showSuggestions = false; selected = -1 }
+    }
+
+    LaunchedEffect(query) {
+        selected = -1
+        if (query.isBlank() || !online || !showSuggestions) { suggestions = emptyList(); return@LaunchedEffect }
         delay(250)
         YouTube.searchSuggestions(query).onSuccess { suggestions = it.queries.take(8) }
     }
@@ -154,7 +163,17 @@ fun SearchScreen(nav: Navigator) {
                         .focusRequester(focusRequester)
                         .onFocusChanged { focused = it.isFocused; UiFocus.textFieldFocused = it.isFocused }
                         .onPreviewKeyEvent { e ->
-                            if (e.type == KeyEventType.KeyDown && e.key == Key.Escape) { showSuggestions = false; true } else false
+                            if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+                            val visible = showSuggestions && suggestions.isNotEmpty()
+                            when {
+                                e.key == Key.Escape && visible -> { showSuggestions = false; true }
+                                e.key == Key.DirectionDown && visible -> { selected = (selected + 1).coerceAtMost(suggestions.lastIndex); true }
+                                e.key == Key.DirectionUp && visible -> { selected = (selected - 1).coerceAtLeast(-1); true }
+                                (e.key == Key.Enter || e.key == Key.NumPadEnter) && visible && selected in suggestions.indices -> {
+                                    runSearch(suggestions[selected], filter); true
+                                }
+                                else -> false
+                            }
                         },
                     placeholder = { Text("Caută melodii, albume, artiști…") },
                     leadingIcon = { Icon(Icons.Default.Search, null) },
@@ -198,7 +217,7 @@ fun SearchScreen(nav: Navigator) {
                 else -> CenterMessage("Scrie ceva și apasă Enter.", icon = Icons.Default.Search)
             }
 
-            if (showSuggestions && focused && suggestions.isNotEmpty() && query.isNotBlank()) {
+            if (showSuggestions && suggestions.isNotEmpty() && query.isNotBlank()) {
                 Surface(
                     Modifier.padding(horizontal = 16.dp).fillMaxWidth(),
                     shape = RoundedCornerShape(16.dp),
@@ -207,9 +226,12 @@ fun SearchScreen(nav: Navigator) {
                     color = MaterialTheme.colorScheme.surfaceContainerHigh,
                 ) {
                     Column(Modifier.padding(vertical = 6.dp)) {
-                        suggestions.forEach { s ->
+                        suggestions.forEachIndexed { i, s ->
                             Row(
-                                Modifier.fillMaxWidth().clickable { runSearch(s, filter) }.padding(horizontal = 16.dp, vertical = 10.dp),
+                                Modifier.fillMaxWidth()
+                                    .background(if (i == selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh)
+                                    .clickable { runSearch(s, filter) }
+                                    .padding(horizontal = 16.dp, vertical = 10.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                             ) {
