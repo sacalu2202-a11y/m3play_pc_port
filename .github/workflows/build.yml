@@ -92,9 +92,11 @@ jobs:
         continue-on-error: true
         run: |
           sudo apt-get install -y xvfb imagemagick
-          ./gradlew :desktop:classes
+          ./gradlew :desktop:createDistributable
+          APP=$(find desktop/build/compose/binaries/main/app -path "*/bin/*" -type f | head -1)
+          echo "Aplicatia: $APP"
           for screen in home search library settings album nowplaying; do
-            M3PLAY_START=$screen xvfb-run -a -s "-screen 0 1440x900x24" bash -c "./gradlew -q :desktop:run > run-$screen.log 2>&1 & sleep 50; import -window root shot-$screen.png; pkill -f M3PlayDesktop || pkill -f MainKt || true; sleep 3" || true
+            M3PLAY_START=$screen timeout -s KILL 60 xvfb-run -a -s "-screen 0 1440x900x24" bash -c "\"$APP\" > run-$screen.log 2>&1 & sleep 40; import -window root shot-$screen.png" || true
           done
           ls -la shot-*.png || true
           for f in run-*.log; do echo "=== $f"; grep -E "E/|W/|Exception" "$f" | head -20; done
