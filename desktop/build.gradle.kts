@@ -1,0 +1,67 @@
+import org.jetbrains.compose.desktop.application.dsl.TargetFormat
+
+plugins {
+    alias(libs.plugins.kotlin.jvm)
+    alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.compose.compiler)
+    alias(libs.plugins.compose.multiplatform)
+}
+
+kotlin {
+    jvmToolchain(21)
+    compilerOptions {
+        optIn.addAll(
+            "androidx.compose.material3.ExperimentalMaterial3Api",
+            "androidx.compose.foundation.ExperimentalFoundationApi",
+        )
+    }
+}
+
+dependencies {
+    implementation(project(":innertube"))
+    implementation(project(":lrclib"))
+    implementation(project(":kugou"))
+
+    implementation(compose.desktop.currentOs)
+    implementation(compose.material3)
+    implementation(compose.materialIconsExtended)
+
+    implementation(libs.coroutines.swing)
+    implementation(libs.serialization.json)
+    implementation(libs.okhttp)
+    implementation(libs.jna)
+    implementation(libs.jna.platform)
+    implementation(libs.coil.compose)
+    implementation(libs.coil.network.okhttp)
+}
+
+compose.desktop {
+    application {
+        mainClass = "com.j.m3play.desktop.MainKt"
+        jvmArgs += listOf("-Xmx512m", "-XX:+UseSerialGC", "-Dfile.encoding=UTF-8")
+
+        nativeDistributions {
+            targetFormats(TargetFormat.Msi, TargetFormat.Exe, TargetFormat.Deb)
+            packageName = "M3Play"
+            packageVersion = "1.0.0"
+            description = "M3 Play pentru desktop"
+            vendor = "M3Play Desktop"
+            licenseFile.set(rootProject.file("LICENSE"))
+            appResourcesRootDir.set(project.layout.projectDirectory.dir("resources"))
+            includeAllModules = true
+
+            windows {
+                menu = true
+                shortcut = true
+                dirChooser = true
+                perUserInstall = true
+                menuGroup = "M3Play"
+                upgradeUuid = "8f0b6a52-3d0e-4d3c-9b1e-6a5f2c7e9d41"
+            }
+            linux {
+                packageName = "m3play"
+                shortcut = true
+            }
+        }
+    }
+}
