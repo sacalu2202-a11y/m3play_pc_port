@@ -25,8 +25,10 @@ fun main() {
         val loaded = CountDownLatch(1)
         var title: String? = null
         lateinit var frame: JFrame
+        println("[jcef] creez clientul (osr=${LoginBrowser.useOsr}) pe ${Thread.currentThread().name}")
+        val client = app.createClient()
+        println("[jcef] client creat")
         SwingUtilities.invokeAndWait {
-            val client = app.createClient()
             client.addLoadHandler(object : CefLoadHandlerAdapter() {
                 override fun onLoadEnd(b: CefBrowser, fr: CefFrame, httpStatusCode: Int) {
                     if (fr.isMain) { println("[jcef] incarcat ${b.url} -> HTTP $httpStatusCode"); loaded.countDown() }
@@ -35,7 +37,8 @@ fun main() {
             client.addDisplayHandler(object : CefDisplayHandlerAdapter() {
                 override fun onTitleChange(b: CefBrowser, t: String?) { title = t; println("[jcef] titlu: $t") }
             })
-            val browser = client.createBrowser(LoginBrowser.LOGIN_URL, false, false)
+            val browser = client.createBrowser(LoginBrowser.LOGIN_URL, LoginBrowser.useOsr, false)
+            println("[jcef] browser creat")
             frame = JFrame("Login test").apply {
                 setSize(520, 720)
                 setLocation(20, 20)

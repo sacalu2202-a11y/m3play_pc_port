@@ -50,6 +50,9 @@ object LoginBrowser {
 
     val installDir get() = AppPaths.dataDir.resolve("jcef")
 
+    /** Randare „offscreen” (OSR): folosita daca M3PLAY_CEF_OSR=1. */
+    val useOsr: Boolean get() = System.getenv("M3PLAY_CEF_OSR") == "1"
+
     /** Porneste (si la nevoie descarca) Chromium. Blocant — apeleaza-l pe un fir separat. */
     fun ensureCef(onProgress: (String, Float) -> Unit): CefApp = synchronized(lock) {
         cefApp?.let { return it }
@@ -67,7 +70,7 @@ object LoginBrowser {
             }
             onProgress(text, percent)
         }
-        builder.cefSettings.windowless_rendering_enabled = false
+        builder.cefSettings.windowless_rendering_enabled = useOsr
         // argumente suplimentare pentru Chromium (ex. pentru depanare: M3PLAY_CEF_ARGS="--disable-gpu")
         System.getenv("M3PLAY_CEF_ARGS")?.split(' ')?.filter { it.isNotBlank() }?.let { builder.addJcefArgs(*it.toTypedArray()) }
         builder.cefSettings.root_cache_path = AppPaths.dataDir.resolve("jcef-profile").absolutePath
@@ -205,7 +208,7 @@ object LoginBrowser {
                         }
                     })
 
-                    val b = c.createBrowser(LOGIN_URL, false, false)
+                    val b = c.createBrowser(LOGIN_URL, useOsr, false)
                     browser = b
                     f.contentPane.removeAll()
                     f.contentPane.add(b.uiComponent, BorderLayout.CENTER)
