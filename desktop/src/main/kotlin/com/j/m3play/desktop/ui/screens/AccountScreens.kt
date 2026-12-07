@@ -93,18 +93,45 @@ fun LoginButton(modifier: Modifier = Modifier) {
     }
 }
 
+@Composable
+fun FirefoxImportButton(onMessage: (String) -> Unit) {
+    val available = remember { com.j.m3play.desktop.account.FirefoxImport.isAvailable() }
+    if (!available) return
+    var busy by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    androidx.compose.material3.OutlinedButton(
+        onClick = {
+            busy = true
+            scope.launch {
+                val (_, msg) = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    com.j.m3play.desktop.account.FirefoxImport.importAndLogin()
+                }
+                onMessage(msg)
+                busy = false
+            }
+        },
+        enabled = !busy,
+    ) { Text(if (busy) "Caut în Firefox…" else "Preia login-ul din Firefox") }
+}
+
 /** Sectiunea „Cont” din Setari. */
 @Composable
 fun AccountSettingsContent() {
     val acc by Account.state.collectAsState()
+    var message by remember { mutableStateOf<String?>(null) }
     if (!acc.loggedIn) {
         Text(
             "Conectează-te ca să vezi playlisturile tale, melodiile apreciate și recomandări personalizate. " +
-                "La prima conectare se descarcă o singură dată un mic browser (~100 MB) pentru pagina de login Google.",
+                "La prima conectare se descarcă o singură dată un mic browser (~100 MB) pentru pagina de login Google. " +
+                "Dacă ești deja conectat la YouTube în Firefox, poți prelua direct login-ul de acolo.",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        LoginButton()
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            LoginButton()
+            FirefoxImportButton { message = it }
+        }
+        message?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary) }
     } else {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             Cover(null, acc.avatar, Modifier.size(56.dp), CircleShape, Icons.Default.AccountCircle)
@@ -225,7 +252,14 @@ fun AccountLibraryView(nav: Navigator) {
     val scope = rememberCoroutineScope()
 
     if (!acc.loggedIn) {
-        CenterMessage("Conectează-te ca să vezi biblioteca din contul tău YouTube Music.", icon = Icons.Default.AccountCircle) { LoginButton() }
+        var msg by remember { mutableStateOf<String?>(null) }
+        CenterMessage("Conectează-te ca să vezi biblioteca din contul tău YouTube Music.", icon = Icons.Default.AccountCircle) {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                LoginButton()
+                FirefoxImportButton { msg = it }
+            }
+            msg?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
+        }
         return
     }
     if (!online) {

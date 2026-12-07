@@ -15,6 +15,7 @@ jaudiotagger = "3.0.1"
 isoparser = "1.9.56"
 okio = "3.10.2"
 jcefmaven = "152.0.6"
+sqlite = "3.49.1.0"
 
 [libraries]
 ktor-client-core = { module = "io.ktor:ktor-client-core", version.ref = "ktor" }
@@ -42,6 +43,7 @@ isoparser = { module = "org.mp4parser:isoparser", version.ref = "isoparser" }
 mp4muxer = { module = "org.mp4parser:muxer", version.ref = "isoparser" }
 okio = { module = "com.squareup.okio:okio", version.ref = "okio" }
 jcefmaven = { module = "me.friwi:jcefmaven", version.ref = "jcefmaven" }
+sqlite-jdbc = { module = "org.xerial:sqlite-jdbc", version.ref = "sqlite" }
 
 [plugins]
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }

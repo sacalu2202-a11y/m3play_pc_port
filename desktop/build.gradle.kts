@@ -41,6 +41,7 @@ dependencies {
     implementation(libs.isoparser)
     implementation(libs.mp4muxer)
     implementation(libs.jcefmaven)
+    implementation(libs.sqlite.jdbc)
     implementation(libs.ktor.client.core) // unele functii din innertube intorc tipuri ktor
 }
 

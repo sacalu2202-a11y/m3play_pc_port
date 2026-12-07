@@ -162,6 +162,17 @@ object LoginBrowser {
                     return@thread
                 }
 
+                // daca browserul nu apare in 45 de secunde, aratam o alternativa
+                thread(name = "jcef-watchdog", isDaemon = true) {
+                    Thread.sleep(45_000)
+                    if (!finished && browser == null) SwingUtilities.invokeLater {
+                        status.text = "<html><center>Browserul de login nu a pornit.<br><br>" +
+                            "Alternativă: conectează-te la music.youtube.com în Firefox, închide fereastra asta " +
+                            "și apasă „Preia login-ul din Firefox” în Setări.</center></html>"
+                        bar.isVisible = false
+                    }
+                }
+
                 SwingUtilities.invokeLater {
                     if (finished) return@invokeLater
                     val c = app.createClient()
