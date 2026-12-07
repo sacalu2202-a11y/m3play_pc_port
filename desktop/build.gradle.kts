@@ -33,6 +33,9 @@ dependencies {
     implementation(libs.jna.platform)
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
+    implementation(libs.okio)
+    implementation(libs.jaudiotagger)
+    implementation(libs.isoparser)
 }
 
 compose.desktop {

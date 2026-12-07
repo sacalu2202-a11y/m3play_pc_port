@@ -11,6 +11,9 @@ re2j = "1.8"
 brotli = "0.1.2"
 rhino = "1.9.1"
 junit = "4.13.2"
+jaudiotagger = "3.0.1"
+isoparser = "1.9.56"
+okio = "3.10.2"
 
 [libraries]
 ktor-client-core = { module = "io.ktor:ktor-client-core", version.ref = "ktor" }
@@ -33,6 +36,9 @@ brotli = { module = "org.brotli:dec", version.ref = "brotli" }
 rhino = { module = "org.mozilla:rhino", version.ref = "rhino" }
 newpipe-extractor = { module = "com.github.teamnewpipe:NewPipeExtractor", version = "v0.26.5" }
 junit = { module = "junit:junit", version.ref = "junit" }
+jaudiotagger = { module = "net.jthink:jaudiotagger", version.ref = "jaudiotagger" }
+isoparser = { module = "org.mp4parser:isoparser", version.ref = "isoparser" }
+okio = { module = "com.squareup.okio:okio", version.ref = "okio" }
 
 [plugins]
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
