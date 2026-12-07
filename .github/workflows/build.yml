@@ -4,6 +4,11 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+    inputs:
+      release:
+        description: "Versiune de publicat in Releases (ex. v1.0.0); gol = doar compilare"
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -126,7 +131,7 @@ jobs:
           path: desktop/build/compose/binaries/main/deb/*.deb
 
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.release != '')
     needs: [windows, linux]
     runs-on: ubuntu-latest
     permissions:
@@ -143,5 +148,8 @@ jobs:
       - uses: softprops/action-gh-release@v2
         with:
           files: dist/*
+          tag_name: ${{ inputs.release || github.ref_name }}
+          name: M3Play Desktop ${{ inputs.release || github.ref_name }}
+          target_commitish: ${{ github.sha }}
           prerelease: true
           generate_release_notes: true
