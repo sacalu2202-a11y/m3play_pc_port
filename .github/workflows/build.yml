@@ -87,6 +87,10 @@ jobs:
           ffmpeg -loglevel error -f lavfi -i "sine=frequency=440:duration=6" -c:a aac -b:a 128k -movflags frag_keyframe+empty_moov+default_base_moof -f mp4 /tmp/sample.m4a
           ffmpeg -loglevel error -f lavfi -i "color=c=red:s=300x300" -frames:v 1 /tmp/sample.jpg
           ls -la /tmp/sample.*
+          # profil Firefox fals, pentru testul de import al login-ului
+          sudo apt-get install -y sqlite3
+          mkdir -p ~/.mozilla/firefox/test.default-release
+          sqlite3 ~/.mozilla/firefox/test.default-release/cookies.sqlite "CREATE TABLE moz_cookies (id INTEGER PRIMARY KEY, originAttributes TEXT NOT NULL DEFAULT '', name TEXT, value TEXT, host TEXT, path TEXT, expiry INTEGER, lastAccessed INTEGER, creationTime INTEGER, isSecure INTEGER, isHttpOnly INTEGER); INSERT INTO moz_cookies (name,value,host,path,lastAccessed) VALUES ('SAPISID','abc','.youtube.com','/',1),('__Secure-3PSID','xyz','.youtube.com','/',2),('NID','n','.google.com','/',3);"
 
       - name: Compileaza si impacheteaza (.deb)
         run: ./gradlew :desktop:packageDeb --stacktrace
@@ -96,6 +100,7 @@ jobs:
         env:
           SMOKE_SAMPLE_M4A: /tmp/sample.m4a
           SMOKE_SAMPLE_JPG: /tmp/sample.jpg
+          SMOKE_FIREFOX: "1"
         run: ./gradlew :desktop:smokeTest
 
       - name: Capturi de ecran (UI pe un ecran virtual)

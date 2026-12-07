@@ -150,6 +150,14 @@ fun main(): Unit = runBlocking {
         "versiune=${com.j.m3play.desktop.core.APP_VERSION} stare=${com.j.m3play.desktop.core.Updater.state.value}"
     }.onSuccess { ok("updater", it) }.onFailure { fail("updater", it) }
 
+    if (System.getenv("SMOKE_FIREFOX") == "1") {
+        runCatching {
+            val c = com.j.m3play.desktop.account.FirefoxImport.readYouTubeCookie() ?: error("nu am gasit cookie-ul")
+            check(c.contains("SAPISID=abc")) { "cookie gresit: $c" }
+            "cookie=${c.take(60)}"
+        }.onSuccess { ok("firefox-import", it) }.onFailure { fail("firefox-import", it) }
+    }
+
     println("\n===== REZUMAT =====")
     results.forEach { (k, v) -> println("$k: $v") }
     exitProcess(if (results.values.any { it.startsWith("FAIL") }) 1 else 0)
