@@ -86,6 +86,23 @@ jobs:
           SMOKE_SAMPLE_JPG: /tmp/sample.jpg
         run: ./gradlew :desktop:smokeTest
 
+      - name: Capturi de ecran (UI pe un ecran virtual)
+        continue-on-error: true
+        run: |
+          sudo apt-get install -y xvfb imagemagick
+          ./gradlew :desktop:classes
+          for screen in home search library settings album nowplaying; do
+            M3PLAY_START=$screen xvfb-run -a -s "-screen 0 1440x900x24" bash -c "./gradlew -q :desktop:run > run-$screen.log 2>&1 & sleep 50; import -window root shot-$screen.png; pkill -f M3PlayDesktop || pkill -f MainKt || true; sleep 3" || true
+          done
+          ls -la shot-*.png || true
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: capturi-ecran
+          path: |
+            shot-*.png
+            run-*.log
+
       - uses: actions/upload-artifact@v4
         with:
           name: M3Play-Linux-deb

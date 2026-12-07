@@ -80,8 +80,18 @@ fun main() {
                 .build()
         }
 
-        val nav = remember { Navigator() }
-        val ui = remember { AppUiState() }
+        val nav = remember {
+            Navigator().apply {
+                // folosit doar pentru capturile de ecran automate din CI
+                when (System.getenv("M3PLAY_START")) {
+                    "search" -> switchTab(com.j.m3play.desktop.ui.Screen.Search)
+                    "library" -> switchTab(com.j.m3play.desktop.ui.Screen.Library)
+                    "settings" -> switchTab(com.j.m3play.desktop.ui.Screen.Settings)
+                    "album" -> navigate(com.j.m3play.desktop.ui.Screen.Album("MPREb_UKzWVDTnPDd", "Random Access Memories"))
+                }
+            }
+        }
+        val ui = remember { AppUiState().apply { if (System.getenv("M3PLAY_START") == "nowplaying") expanded = true } }
         val track by Player.current.collectAsState()
         val windowState = rememberWindowState(size = DpSize(1280.dp, 820.dp))
 
