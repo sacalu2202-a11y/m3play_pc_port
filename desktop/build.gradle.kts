@@ -36,6 +36,7 @@ dependencies {
     implementation(libs.okio)
     implementation(libs.jaudiotagger)
     implementation(libs.isoparser)
+    implementation(libs.mp4muxer)
 }
 
 compose.desktop {

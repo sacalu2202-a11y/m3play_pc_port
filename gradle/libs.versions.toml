@@ -38,6 +38,7 @@ newpipe-extractor = { module = "com.github.teamnewpipe:NewPipeExtractor", versio
 junit = { module = "junit:junit", version.ref = "junit" }
 jaudiotagger = { module = "net.jthink:jaudiotagger", version.ref = "jaudiotagger" }
 isoparser = { module = "org.mp4parser:isoparser", version.ref = "isoparser" }
+mp4muxer = { module = "org.mp4parser:muxer", version.ref = "isoparser" }
 okio = { module = "com.squareup.okio:okio", version.ref = "okio" }
 
 [plugins]

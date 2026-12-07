@@ -69,7 +69,7 @@ fun Cover(
     placeholder: ImageVector = Icons.Default.MusicNote,
 ) {
     val entries by MediaLibrary.entries.collectAsState()
-    val local = trackId?.let { id -> entries[id]?.coverPath?.let(java.io.File::new)?.takeIf { it.exists() } }
+    val local = trackId?.let { id -> entries[id]?.coverPath?.let { p -> java.io.File(p) }?.takeIf { f -> f.exists() } }
     Box(
         modifier.clip(shape).background(MaterialTheme.colorScheme.surfaceContainerHighest),
         contentAlignment = Alignment.Center,
