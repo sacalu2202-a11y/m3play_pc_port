@@ -1,0 +1,9 @@
+WARNING: package sun.lwawt not in java.desktop
+WARNING: package sun.lwawt.macosx not in java.desktop
+16:17:08.279 I/Main: Pornesc M3Play Desktop 1.2.0 pe Linux / Java 21.0.13.1
+SLF4J(W): No SLF4J providers were found.
+SLF4J(W): Defaulting to no-operation (NOP) logger implementation
+SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
+16:17:08.693 I/Mpv: libmpv incarcat din mpv
+[SKIKO] warn: Fallback to next API
+org.jetbrains.skiko.RenderException: Cannot create Linux GL context
