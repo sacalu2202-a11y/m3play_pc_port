@@ -347,9 +347,9 @@ fun NowPlaying(onClose: () -> Unit, onOpenArtist: (String, String) -> Unit, onOp
     val error by Player.error.collectAsState()
     val scheme = MaterialTheme.colorScheme
     Box(
-        Modifier.fillMaxSize().background(
-            Brush.verticalGradient(listOf(scheme.primaryContainer.copy(alpha = 0.85f), scheme.background, scheme.background)),
-        ),
+        Modifier.fillMaxSize()
+            .background(scheme.background)
+            .background(Brush.verticalGradient(listOf(scheme.primaryContainer.copy(alpha = 0.85f), scheme.background, scheme.background))),
     ) {
         IconButton(onClick = onClose, modifier = Modifier.padding(16.dp).align(Alignment.TopStart)) {
             Icon(Icons.Default.KeyboardArrowDown, "Închide", Modifier.size(32.dp))
