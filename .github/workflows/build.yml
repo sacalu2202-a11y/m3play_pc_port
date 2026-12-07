@@ -114,7 +114,11 @@ jobs:
       - name: Test browser de login (JCEF)
         continue-on-error: true
         run: |
-          M3PLAY_CEF_ARGS="--disable-gpu --no-sandbox" timeout -s KILL 300 xvfb-run -a -s "-screen 0 1440x900x24" ./gradlew --console=plain :desktop:loginSmoke 2>&1 | grep -v "Descarc browserul" | tail -80
+          (M3PLAY_CEF_ARGS="--disable-gpu --no-sandbox" xvfb-run -a -s "-screen 0 1440x900x24" ./gradlew --console=plain --no-daemon :desktop:loginSmoke > login.log 2>&1 &)
+          for i in $(seq 1 60); do grep -q "LOGIN_SMOKE" login.log 2>/dev/null && break; sleep 5; done
+          sleep 3
+          pkill -9 -f LoginSmokeKt || true; pkill -9 -f jcef_helper || true; pkill -9 -f GradleDaemon || true; pkill -9 Xvfb || true
+          grep -v "Descarc browserul" login.log | tail -100
 
       - name: Publica capturile pe ramura ci-screenshots
         if: github.event_name == 'push' && !startsWith(github.ref, 'refs/tags/')
