@@ -39,6 +39,13 @@ private object HomeState {
     val loading = MutableStateFlow(false)
 }
 
+/** Reincarca pagina principala (ex. dupa conectare/deconectare). */
+fun resetHome() {
+    HomeState.page.value = null
+    HomeState.error.value = null
+    HomeState.loading.value = false
+}
+
 @Composable
 fun HomeScreen(nav: Navigator) {
     val online by NetworkMonitor.online.collectAsState()

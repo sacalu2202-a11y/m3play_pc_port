@@ -129,6 +129,7 @@ fun App(nav: Navigator, ui: AppUiState) {
                                     is Screen.Album -> AlbumScreen(s.browseId, s.title, nav)
                                     is Screen.Playlist -> PlaylistScreen(s.playlistId, s.title, nav)
                                     is Screen.Artist -> ArtistScreen(s.browseId, s.title, nav)
+                                    Screen.History -> com.j.m3play.desktop.ui.screens.HistoryScreen(nav)
                                 }
                             }
                         }
@@ -175,6 +176,10 @@ fun App(nav: Navigator, ui: AppUiState) {
             }
 
             SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(bottom = 100.dp))
+
+            var pickerMessage by remember { mutableStateOf<String?>(null) }
+            com.j.m3play.desktop.ui.screens.PlaylistPickerDialog { pickerMessage = it }
+            LaunchedEffect(pickerMessage) { pickerMessage?.let { snackbar.showSnackbar(it); pickerMessage = null } }
         }
     }
 }

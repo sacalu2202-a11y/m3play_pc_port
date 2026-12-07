@@ -233,6 +233,11 @@ object Player {
                     data.videoDetails?.lengthSeconds?.toIntOrNull()?.let { d -> track.copy(durationSec = d) } ?: track
                 } else track
                 MediaLibrary.cacheInBackground(withDuration, data)
+                // in istoricul contului, dupa ce melodia a rulat cateva secunde
+                AppScope.launch {
+                    delay(10_000)
+                    if (_current.value?.id == track.id) com.j.m3play.desktop.account.HistorySync.register(track)
+                }
             }
             saveQueue()
             maybeExtendRadio()

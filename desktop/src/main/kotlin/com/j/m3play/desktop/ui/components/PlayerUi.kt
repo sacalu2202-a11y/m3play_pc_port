@@ -112,6 +112,7 @@ fun PlayerBar(
                             modifier = if (artist?.id != null) Modifier.clickable { onOpenArtist(artist.id, artist.name) } else Modifier,
                         )
                     }
+                    com.j.m3play.desktop.ui.screens.LikeButton(t)
                     DownloadButton(t)
                 }
             }
@@ -390,6 +391,7 @@ fun NowPlaying(onClose: () -> Unit, onOpenArtist: (String, String) -> Unit, onOp
                     SeekBar(Modifier.widthIn(max = 560.dp))
                     Spacer(Modifier.height(8.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
+                        com.j.m3play.desktop.ui.screens.LikeButton(t)
                         Controls(big = true)
                         DownloadButton(t)
                     }

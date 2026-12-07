@@ -55,6 +55,16 @@ fun SettingsScreen() {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
         Text("Setări", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
 
+        Group("Cont YouTube Music") {
+            AccountSettingsContent()
+            val acc by com.j.m3play.desktop.account.Account.state.collectAsState()
+            if (acc.loggedIn) {
+                SwitchRow("Trimite melodiile ascultate în istoricul contului", "Apar în istoricul YouTube Music și îmbunătățesc recomandările.", s.syncHistory) { v ->
+                    SettingsStore.update { it.copy(syncHistory = v) }
+                }
+            }
+        }
+
         Group("Cache automat") {
             SwitchRow("Salvează automat melodiile ascultate", "Le poți asculta din nou și fără internet.", s.cacheEnabled) { v ->
                 SettingsStore.update { it.copy(cacheEnabled = v) }

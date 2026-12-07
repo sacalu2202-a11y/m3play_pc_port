@@ -32,6 +32,7 @@ data class Settings(
     val mediaKeys: Boolean = true,
     val scanDownloadDir: Boolean = true,
     val autoCheckUpdates: Boolean = true,
+    val syncHistory: Boolean = true,
     val lastUpdateCheck: Long = 0L,
     val skippedVersion: String? = null,
     /** Ultima versiune noua gasita (ca bannerul sa apara si intre verificari). */

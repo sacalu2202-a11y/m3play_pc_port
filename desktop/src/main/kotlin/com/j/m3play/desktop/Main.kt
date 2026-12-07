@@ -49,6 +49,8 @@ private fun initBackend() {
         hl = loc.language.takeIf { it.isNotBlank() } ?: "en",
     )
 
+    com.j.m3play.desktop.account.Account.init()
+    com.j.m3play.desktop.account.Account.onAccountChanged = { com.j.m3play.desktop.ui.screens.resetHome() }
     NetworkMonitor.start()
     MediaLibrary.init()
     Player.init()
@@ -56,6 +58,7 @@ private fun initBackend() {
     com.j.m3play.desktop.core.Updater.checkOnStartup()
 
     AppScope.launch {
+        if (com.j.m3play.desktop.account.Account.visitorData != null) return@launch
         val saved = SettingsStore.current.visitorData
         YouTube.visitorData = saved ?: YouTube.visitorData()
             .onFailure { Log.w("Main", "Nu am putut obtine visitorData", it) }
@@ -98,6 +101,7 @@ fun main() {
 
         val exit = {
             Player.shutdown()
+            com.j.m3play.desktop.account.LoginBrowser.dispose()
             exitApplication()
         }
         LaunchedEffect(Unit) { com.j.m3play.desktop.core.Updater.onExitRequested = { javax.swing.SwingUtilities.invokeLater { exit() } } }

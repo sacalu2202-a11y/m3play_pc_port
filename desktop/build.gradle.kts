@@ -1,7 +1,7 @@
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 
 // Versiunea aplicatiei — schimb-o aici la fiecare release (trebuie sa fie X.Y.Z)
-val appVersion = "1.1.0"
+val appVersion = "1.2.0"
 
 plugins {
     alias(libs.plugins.kotlin.jvm)
@@ -40,12 +40,22 @@ dependencies {
     implementation(libs.jaudiotagger)
     implementation(libs.isoparser)
     implementation(libs.mp4muxer)
+    implementation(libs.jcefmaven)
 }
 
 compose.desktop {
     application {
         mainClass = "com.j.m3play.desktop.MainKt"
         jvmArgs += listOf("-Xmx512m", "-XX:+UseSerialGC", "-Dfile.encoding=UTF-8", "-Dm3play.version=$appVersion")
+        // necesare pentru browserul de login (JCEF)
+        jvmArgs += listOf(
+            "--add-opens=java.desktop/sun.awt=ALL-UNNAMED",
+            "--add-opens=java.desktop/sun.lwawt=ALL-UNNAMED",
+            "--add-opens=java.desktop/sun.lwawt.macosx=ALL-UNNAMED",
+            "--add-exports=java.base/java.lang=ALL-UNNAMED",
+            "--add-exports=java.desktop/sun.awt=ALL-UNNAMED",
+            "--add-exports=java.desktop/sun.java2d=ALL-UNNAMED",
+        )
 
         nativeDistributions {
             targetFormats(TargetFormat.Msi, TargetFormat.Exe, TargetFormat.Deb)
@@ -80,4 +90,19 @@ tasks.register<JavaExec>("smokeTest") {
     mainClass.set("com.j.m3play.desktop.SmokeTestKt")
     workingDir = projectDir
     systemProperty("m3play.version", appVersion)
+}
+
+// Test automat CI pentru browserul de login (JCEF)
+tasks.register<JavaExec>("loginSmoke") {
+    group = "verification"
+    classpath = sourceSets["main"].runtimeClasspath
+    mainClass.set("com.j.m3play.desktop.LoginSmokeKt")
+    workingDir = rootProject.projectDir
+    jvmArgs(
+        "--add-opens=java.desktop/sun.awt=ALL-UNNAMED",
+        "--add-opens=java.desktop/sun.lwawt=ALL-UNNAMED",
+        "--add-exports=java.base/java.lang=ALL-UNNAMED",
+        "--add-exports=java.desktop/sun.awt=ALL-UNNAMED",
+        "--add-exports=java.desktop/sun.java2d=ALL-UNNAMED",
+    )
 }

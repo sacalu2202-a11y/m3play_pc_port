@@ -46,6 +46,11 @@ jobs:
         shell: pwsh
         run: ./gradlew.bat :desktop:smokeTest
 
+      - name: Test browser de login (JCEF)
+        continue-on-error: true
+        shell: pwsh
+        run: ./gradlew.bat :desktop:loginSmoke
+
       - name: Arhiva portabila
         shell: pwsh
         run: |
@@ -105,6 +110,11 @@ jobs:
           done
           ls -la shot-*.png || true
           for f in run-*.log; do echo "=== $f"; grep -E "E/|W/|Exception" "$f" | head -20; done
+
+      - name: Test browser de login (JCEF)
+        continue-on-error: true
+        run: |
+          xvfb-run -a -s "-screen 0 1440x900x24" ./gradlew :desktop:loginSmoke 2>&1 | grep -E "jcef|LOGIN_SMOKE|Exception|error" | head -60
 
       - name: Publica capturile pe ramura ci-screenshots
         if: github.event_name == 'push' && !startsWith(github.ref, 'refs/tags/')

@@ -104,6 +104,11 @@ fun trackActions(
     if (onOpenAlbum != null && track.albumId != null && track.album != null) add(MenuAction("Mergi la album") { onOpenAlbum(track.albumId, track.album) })
     val artist = track.artists.firstOrNull { it.id != null }
     if (onOpenArtist != null && artist?.id != null) add(MenuAction("Mergi la artist") { onOpenArtist(artist.id, artist.name) })
+    if (com.j.m3play.desktop.account.Account.isLoggedIn && !track.isLocal) {
+        val liked = track.id in com.j.m3play.desktop.account.LikedSongs.ids.value
+        add(MenuAction(if (liked) "Nu mai aprecia" else "Apreciază") { com.j.m3play.desktop.account.LikedSongs.toggle(track) })
+        add(MenuAction("Adaugă în playlist…") { com.j.m3play.desktop.ui.screens.PlaylistPicker.open(track) })
+    }
     addAll(extra)
 }
 

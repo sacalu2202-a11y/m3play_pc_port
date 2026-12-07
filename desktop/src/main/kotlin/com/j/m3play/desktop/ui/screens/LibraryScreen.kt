@@ -58,7 +58,7 @@ import kotlinx.coroutines.launch
 import java.awt.Desktop
 import java.io.File
 
-private enum class LibTab(val label: String) { DOWNLOADS("Descărcate"), CACHE("Din cache"), LOCAL("Fișiere locale"), ACTIVE("Descărcări") }
+private enum class LibTab(val label: String) { ACCOUNT("Din cont"), DOWNLOADS("Descărcate"), CACHE("Din cache"), LOCAL("Fișiere locale"), ACTIVE("Descărcări") }
 
 @Composable
 fun LibraryScreen(nav: Navigator) {
@@ -87,16 +87,25 @@ fun LibraryScreen(nav: Navigator) {
         val activeCount = downloads.values.count { it.status == DownloadState.Status.QUEUED || it.status == DownloadState.Status.RUNNING }
         PrimaryTabRow(selectedTabIndex = tab) {
             LibTab.entries.forEachIndexed { i, t ->
+                if (t == LibTab.ACCOUNT) {
+                    Tab(selected = tab == i, onClick = { tab = i }, text = { Text(t.label) })
+                    return@forEachIndexed
+                }
                 val count = when (t) {
                     LibTab.DOWNLOADS -> entries.values.count { it.kind == EntryKind.DOWNLOAD }
                     LibTab.CACHE -> entries.values.count { it.kind == EntryKind.CACHE }
                     LibTab.LOCAL -> entries.values.count { it.kind == EntryKind.LOCAL }
                     LibTab.ACTIVE -> activeCount
+                    LibTab.ACCOUNT -> 0
                 }
                 Tab(selected = tab == i, onClick = { tab = i }, text = { Text("${t.label} ($count)") })
             }
         }
 
+        if (current == LibTab.ACCOUNT) {
+            AccountLibraryView(nav)
+            return@Column
+        }
         if (current == LibTab.ACTIVE) {
             ActiveDownloads(downloads)
             return@Column

@@ -20,6 +20,7 @@ sealed interface Screen {
     data class Album(val browseId: String, val title: String) : Screen
     data class Playlist(val playlistId: String, val title: String) : Screen
     data class Artist(val browseId: String, val title: String) : Screen
+    data object History : Screen
 }
 
 class Navigator {
